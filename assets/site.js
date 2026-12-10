@@ -2,6 +2,12 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var dl = (window.dataLayer = window.dataLayer || []);
+  // Send to GA4 when gtag is on the page (production), otherwise just the dataLayer.
+  function track(name, params) {
+    params = params || {};
+    if (typeof window.gtag === "function") window.gtag("event", name, params);
+    else dl.push(Object.assign({ event: name }, params));
+  }
 
   // Mobile menu and dropdowns
   var toggle = $(".menu-toggle"), nav = $("#site-nav");
@@ -61,7 +67,7 @@
 
   // Click-to-call tracking
   $$("[data-call]").forEach(function (a) {
-    a.addEventListener("click", function () { dl.push({ event: "call_click", page: location.pathname, where: a.className || "link" }); });
+    a.addEventListener("click", function () { track("call_click", { page_path: location.pathname, link_location: a.closest(".callbar") ? "mobile_bar" : a.closest(".site-header") ? "header" : a.closest(".hero") ? "hero" : a.closest(".aside") ? "sidebar" : a.closest("#callback") ? "callback_section" : a.closest(".site-footer") ? "footer" : "page" }); });
   });
 
   // "What happened?" picker
@@ -77,8 +83,8 @@
           (s.link ? '<a class="btn btn-line" href="' + s.link + '">More about this</a>' : "") + "</div>";
         out.hidden = false;
         var c = $("[data-call]", out);
-        c.addEventListener("click", function () { dl.push({ event: "call_click", page: location.pathname, where: "picker:" + s.label }); });
-        dl.push({ event: "picker_select", situation: s.label });
+        c.addEventListener("click", function () { track("call_click", { page_path: location.pathname, link_location: "picker", situation: s.label }); });
+        track("picker_select", { situation: s.label });
         var sel = $("#callback select[name=need]");
         if (sel) sel.value = s.label;
       });
@@ -100,7 +106,8 @@
         .then(function (r) { if (!r.ok) throw 0; return r.json(); })
         .then(function () {
           msg.textContent = "Got it, " + name.split(" ")[0] + ". We'll call you shortly. If you're locked out, calling 718-255-9998 is faster.";
-          f.reset(); dl.push({ event: "callback_submit", page: location.pathname });
+          track("generate_lead", { page_path: location.pathname, method: "callback_form", need: body.need || "" });
+          f.reset();
         })
         .catch(function () {
           msg.classList.add("err");

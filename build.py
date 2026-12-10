@@ -24,7 +24,8 @@ GOOGLE_REVIEW = "https://search.google.com/local/writereview?placeid=ChIJCbTnnU9
 RATING, REVIEWS = 4.9, 42          # update as reviews come in
 SINCE = 2010
 ARRIVAL = "15 to 30 minutes"       # from ANJ's own FAQ
-GTM_ID = ""                        # add a Tag Manager container ID to turn on analytics in out/site
+GTM_ID = ""                        # optional Tag Manager container
+GA_ID = "G-KVBJBJ2HFL"            # GA4 property "ANJ Locksmith - anjlocksmith.com" (israelhockey2021 account)
 GSC_TAG = ""                       # Google Search Console verification code
 # Callback form: posts JSON here. FormSubmit emails it to EMAIL (first submission sends an activation email).
 FORM_ENDPOINT = "https://formsubmit.co/ajax/" + EMAIL
@@ -175,6 +176,10 @@ def head(ctx):
         out.append("<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});"
                    "var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;"
                    f"j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);}})(window,document,'script','dataLayer','{GTM_ID}');</script>")
+    if ctx.mode == "site" and GA_ID:
+        out.append(f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>'
+                   "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
+                   f"gtag('js',new Date());gtag('config','{GA_ID}');</script>")
     if p["path"] in ("", "contact/", "about/", "reviews/"):
         out.append(jsonld(BUSINESS))
     if p["path"]:
@@ -421,7 +426,7 @@ def main():
     # staging: hidden copy for review
     stg = os.path.join(out, "staging")
     shutil.copytree(root, stg)
-    gtm = re.compile(r"<script>\(function\(w,d,s,l,i\).*?</script>", re.S)
+    gtm = re.compile(r"<script>\(function\(w,d,s,l,i\).*?</script>|<script async src=\"https://www.googletagmanager.com/gtag/js[^<]*</script><script>window.dataLayer.*?</script>", re.S)
     for dp, _, fs in os.walk(stg):
         for f in fs:
             if f.endswith(".html"):
