@@ -99,8 +99,7 @@
       var name = f.name.value.trim(), phone = f.phone.value.replace(/\D/g, "");
       msg.hidden = false; msg.classList.remove("err");
       if (!name || phone.length < 10) { msg.classList.add("err"); msg.textContent = "Please add your name and a 10-digit phone number."; return; }
-      if (f._honey.value) return;
-      var body = {}; new FormData(f).forEach(function (v, k) { if (k !== "_honey") body[k] = v; });
+      var body = {}; new FormData(f).forEach(function (v, k) { body[k] = v; });
       btn.disabled = true; msg.textContent = "Sending...";
       fetch(f.getAttribute("data-form"), { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) })
         .then(function (r) { if (!r.ok) throw 0; return r.json(); })

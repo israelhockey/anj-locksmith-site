@@ -36,7 +36,7 @@ GoDaddy DNS for anjlocksmith.com:
 
 ## Before launch
 
-- Callback form: the first submission sends an activation email to anjlocksmith@gmail.com (FormSubmit). Click it once.
+- Callback form posts to the Supabase edge function `anj-lead` (project "24 Hour Website"), which emails every lead via Resend to anjlocksmith@gmail.com AND israelhockey2021@gmail.com.
 - Add the Search Console verification code (`GSC_TAG`) and submit `/sitemap.xml`. Request removal of any spam URLs from the hacked WordPress site.
 - Add a Tag Manager / GA4 container (`GTM_ID`) to count calls.
 - Swap in real job photos as they come in.
