@@ -25,6 +25,7 @@ RATING, REVIEWS = 4.9, 42          # update as reviews come in
 SINCE = 2010
 ARRIVAL = "15 to 30 minutes"       # from ANJ's own FAQ
 GTM_ID = ""                        # optional Tag Manager container
+PIXEL_ID = "1179392891684571"      # Meta (Facebook) pixel / dataset "anjlocksmith.com"
 GA_ID = "G-KVBJBJ2HFL"            # GA4 property "ANJ Locksmith - anjlocksmith.com" (israelhockey2021 account)
 GSC_TAG = ""                       # Google Search Console verification code
 # Callback form posts JSON to the anj-lead edge function (Supabase project "24 Hour Website").
@@ -190,6 +191,12 @@ def head(ctx):
         out.append(f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>'
                    "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
                    f"gtag('js',new Date());gtag('config','{GA_ID}');</script>")
+    if ctx.mode == "site" and PIXEL_ID:
+        out.append("<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};"
+                   "if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;"
+                   "s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');"
+                   f"fbq('init','{PIXEL_ID}');fbq('track','PageView');</script>"
+                   f'<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id={PIXEL_ID}&ev=PageView&noscript=1" alt=""></noscript>')
     if p["path"] in ("", "contact/", "about/", "reviews/"):
         out.append(jsonld(BUSINESS))
     if p["path"]:
@@ -435,12 +442,13 @@ def main():
     # staging: hidden copy for review
     stg = os.path.join(out, "staging")
     shutil.copytree(root, stg)
+    fbp = re.compile(r"<script>!function\(f,b,e,v,n,t,s\).*?</script><noscript><img[^>]*facebook\.com/tr[^>]*></noscript>", re.S)
     gtm = re.compile(r"<script>\(function\(w,d,s,l,i\).*?</script>|<script async src=\"https://www.googletagmanager.com/gtag/js[^<]*</script><script>window.dataLayer.*?</script>", re.S)
     for dp, _, fs in os.walk(stg):
         for f in fs:
             if f.endswith(".html"):
                 fp = os.path.join(dp, f)
-                t = gtm.sub("", open(fp, encoding="utf-8").read()).replace("<head>\n", '<head>\n<meta name="robots" content="noindex, nofollow">\n', 1)
+                t = fbp.sub("", gtm.sub("", open(fp, encoding="utf-8").read())).replace("<head>\n", '<head>\n<meta name="robots" content="noindex, nofollow">\n', 1)
                 open(fp, "w", encoding="utf-8").write(t)
     open(os.path.join(stg, "robots.txt"), "w").write("User-agent: *\nDisallow: /\n")
     os.remove(os.path.join(stg, "sitemap.xml"))

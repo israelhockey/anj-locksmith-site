@@ -7,6 +7,11 @@
     params = params || {};
     if (typeof window.gtag === "function") window.gtag("event", name, params);
     else dl.push(Object.assign({ event: name }, params));
+    // Meta pixel: standard events so Facebook can build audiences and optimize for leads
+    if (typeof window.fbq === "function") {
+      if (name === "call_click") window.fbq("track", "Contact", { content_name: params.link_location || "" });
+      else if (name === "generate_lead") window.fbq("track", "Lead", { content_name: params.need || "" });
+    }
   }
 
   // Mobile menu and dropdowns

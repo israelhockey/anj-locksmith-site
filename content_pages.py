@@ -238,7 +238,7 @@ PRIVACY = """
 <section class="hero hero-page"><div class="wrap"><div class="hero-copy"><h1>Privacy</h1></div></div></section>
 <section class="band"><div class="wrap prose">
 <p>If you send us a callback request, we receive your name, phone number, neighborhood and the details you type, by email. We use them only to contact you about your request. We don't sell or share them.</p>
-<p>This website may use basic analytics (Google Analytics through Google Tag Manager) to count visits and calls. It doesn't identify you personally.</p>
+<p>This website may use basic analytics (Google Analytics through Google Tag Manager) to count visits and calls. It doesn't identify you personally. We also use a Meta (Facebook) pixel, so if you visit from Facebook or Instagram, Meta may show you our ads later. You can turn that off in your Facebook ad settings.</p>
 <p>Questions: {{email}} or {{tel}}.</p>
 </div></section>
 """
