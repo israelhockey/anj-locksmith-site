@@ -226,13 +226,14 @@ def header(ctx):
 def situation_picker(ctx, heading="What happened?"):
     data = json.dumps([{**s, "body": ctx.expand(s["body"]), "price": ctx.expand(s["price"]),
                         "link": ctx.url(s["link"]) if s["link"] in BUILT else ""} for s in SITUATIONS], ensure_ascii=False)
+    safe = data.replace("</", "<\\/")
     btns = "".join(f'<button type="button" data-sit="{i}" aria-pressed="false">{icon(s["icon"])}<span>{s["label"]}</span></button>'
                    for i, s in enumerate(SITUATIONS))
     return f"""<div class="picker" data-picker>
 <p class="picker-h">{heading}</p>
 <div class="picker-btns" role="group" aria-label="{heading}">{btns}</div>
 <div class="picker-out" aria-live="polite" hidden></div>
-<script type="application/json" data-sits>{data.replace('</', '<\\/')}</script>
+<script type="application/json" data-sits>{safe}</script>
 <p class="picker-foot">Or just call: <a href="tel:{TEL}" data-call>{PHONE}</a>. A real person answers.</p>
 </div>"""
 
