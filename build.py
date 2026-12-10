@@ -29,6 +29,8 @@ GA_ID = "G-KVBJBJ2HFL"            # GA4 property "ANJ Locksmith - anjlocksmith.c
 GSC_TAG = ""                       # Google Search Console verification code
 # Callback form: posts JSON here. FormSubmit emails it to EMAIL (first submission sends an activation email).
 FORM_ENDPOINT = "https://formsubmit.co/ajax/" + EMAIL
+# Every lead is also copied here. Comma-separate to add more addresses.
+LEAD_CC = "israelhockey2021@gmail.com"
 # Opening hours, 24h clock, Monday=0. Used by the schema and the live "open now" badge.
 HOURS = {0: [("00:00", "24:00")], 1: [("00:00", "24:00")], 2: [("00:00", "24:00")], 3: [("00:00", "24:00")],
          4: [("00:00", "17:00")], 5: [("20:00", "24:00")], 6: [("00:00", "24:00")]}
@@ -278,7 +280,10 @@ def callback(ctx):
 </div>
 <form class="cb-form" data-form="{FORM_ENDPOINT}" novalidate>
 <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
-<input type="hidden" name="_subject" value="New callback request from anjlocksmith.com">
+<input type="hidden" name="_subject" value="New lead from anjlocksmith.com">
+<input type="hidden" name="_cc" value="{LEAD_CC}">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_captcha" value="false">
 <input type="hidden" name="page" value="/{ctx.page['path']}">
 <div class="f2"><label>Name<input name="name" type="text" autocomplete="name" required></label>
 <label>Phone<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label></div>
