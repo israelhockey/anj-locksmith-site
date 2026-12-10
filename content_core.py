@@ -152,6 +152,8 @@ HOME_FAQ
 """
 
 page(path="", nav="Home", no_reviews=True,
+     og_title="ANJ Locksmith | Your Brooklyn Locksmith",
+     og_desc="Locked out, lost keys or need new locks? Fast locksmith service across Brooklyn. 4.9 stars on Google, since 2010. Call 718-255-9998.",
      title="Brooklyn Locksmith | 24 Hour Lockouts & Lock Changes | ANJ",
      desc="Brooklyn locksmith on Avenue F, Kensington. House and car lockouts, lock changes, car keys and safes. 4.9 stars on Google. Call 718-255-9998.",
      h1="Brooklyn locksmith", html=HOME, faqs=HOME_FAQS)

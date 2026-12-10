@@ -38,6 +38,7 @@ HOURS_TEXT = "Sunday to Thursday: 24 hours. Friday: until 5 pm. Saturday: from 8
 PROFILES = [("Google", GOOGLE), ("Yelp", ""), ("Facebook", ""), ("Instagram", "")]  # fill as they go live
 
 SITE_BASE = os.environ.get("SITE_BASE", "/")
+SHARE_V = hashlib.md5(open(os.path.join(HERE, "assets", "share.jpg"), "rb").read()).hexdigest()[:8]
 ASSET_V = hashlib.md5(b"".join(open(os.path.join(HERE, "assets", f), "rb").read() for f in ("site.css", "site.js"))).hexdigest()[:8]
 
 BUILT = {p["path"] for p in PAGES}
@@ -157,13 +158,20 @@ def head(ctx):
         out.append('<meta name="robots" content="noindex">')
         out.append('<meta name="claude:search" content="Preview of the new ANJ Locksmith website, a Brooklyn locksmith. Navy and brass design with a tap-to-call header, a What happened? picker, service pages, Brooklyn neighborhood pages, reviews, FAQ and a callback form. A local business website for lead generation.">')
     else:
-        t, d = html.escape(p["title"], quote=True), html.escape(p["desc"], quote=True)
+        # Link previews (texts, WhatsApp, Facebook) can use a friendlier title/description than search results.
+        t = html.escape(p.get("og_title", p["title"]), quote=True)
+        d = html.escape(p.get("og_desc", p["desc"]), quote=True)
         out += [f'<link rel="canonical" href="{BASE}/{p["path"]}">',
                 '<meta property="og:type" content="website">', f'<meta property="og:site_name" content="{NAME}">',
                 f'<meta property="og:url" content="{BASE}/{p["path"]}">', f'<meta property="og:title" content="{t}">',
-                f'<meta property="og:description" content="{d}">', f'<meta property="og:image" content="{BASE}/assets/share.jpg">',
+                f'<meta property="og:description" content="{d}">', '<meta property="og:locale" content="en_US">',
+                f'<meta property="og:image" content="{BASE}/assets/share.jpg?v={SHARE_V}">',
+                f'<meta property="og:image:secure_url" content="{BASE}/assets/share.jpg?v={SHARE_V}">',
+                '<meta property="og:image:type" content="image/jpeg">',
                 '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
-                '<meta name="twitter:card" content="summary_large_image">']
+                '<meta property="og:image:alt" content="ANJ Locksmith, Brooklyn locksmith. 4.9 on Google, since 2010. Call 718-255-9998.">',
+                '<meta name="twitter:card" content="summary_large_image">', f'<meta name="twitter:title" content="{t}">',
+                f'<meta name="twitter:description" content="{d}">', f'<meta name="twitter:image" content="{BASE}/assets/share.jpg?v={SHARE_V}">']
         if p.get("noindex"):
             out.append('<meta name="robots" content="noindex">')
         if GSC_TAG and p["path"] == "":
